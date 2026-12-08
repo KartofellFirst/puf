@@ -3,7 +3,7 @@
 After a partial perusal of “cmustdie” and a wild discovery that C is indeed a high-level language with magic called UB (Undefined Behavior) which can be treated differently depending on your environment, my old idea of making my own **language** became more attractive
 
 So, the strategy is very simple: <br>
-Its name if **Yufie**; 
+Its name is **Yufie**; 
 
 Yufie is built from 30-50 cross-platform primitives that translate into pure C via *puf*
 
