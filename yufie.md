@@ -5,25 +5,29 @@ After a partial perusal of “cmustdie” and a wild discovery that C is indeed 
 So, the strategy is very simple: <br>
 Its name if **Yufie**; 
 
+Yufie is built from 30-50 cross-platform primitives that translate into pure C via *puf*
+
 At first, yufie will be fully C-compatible, <br>
 Once it is released and stable, we are going to bind some of the most popular libs and tools to it and write yufieScript (or other cool name like wholesome or …). 
 
-Yufie is built from 30-50 cross-platform primitives. It translates into C and compilates via *puf*
-
 ### Technical description
 
-Puf uses gcc 12+ with flags:
+Puf uses gcc 12+ with flags: <br>
 <i>-fwrapv, <br>
 -fno-strict-aliasing, <br>
 -fno-delete-null-pointer-checks, <br>
--funsigned-char, <br>
-(-fsanitize=undefined,address slows the program down so we probably wont add it)</i>
+-funsigned-char </i>
 
 C code standard: C11;
 
+Compilation layers:
+
+`
 Yufie (<main.yuf>) ~> puf (<main.yufc>) ~> gcc (main.c) ~> binary file (main)
+`
 
 ---
+
 *How we define what is a primitive*:
 
 - Even though we want to have the least amount of primitives, if something is too complicated to rewrite — there is no reason not to make it a primitive
@@ -33,7 +37,9 @@ Yufie (<main.yuf>) ~> puf (<main.yufc>) ~> gcc (main.c) ~> binary file (main)
 - And operators that allow us not to write platform-dependent code
 
 ---
+
 Primitives:
+
 ```
 math
 a + b, a - b, a * b
