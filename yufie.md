@@ -23,7 +23,7 @@ C code standard: C11;
 Compilation layers:
 
 `
-Yufie (main.yuf) ~> puf (main.yufc) ~> gcc ~> binary file (main)
+Yufie (main.yuf) ~> puf (main.yufc) ~> gcc (main.o) ~> binary file (main)
 `
 
 ---
