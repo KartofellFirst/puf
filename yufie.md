@@ -84,9 +84,9 @@ stdin, stdout, stderr
 EOF
 ```
 
-In weld translation process, the main priority is to avoid UB.
+In puf translation process, the main priority is to avoid UB.
 
-### Weld parser syntax:
+### puf parser syntax:
 
 Every line-break outside of scopes will be converted into `;`
 
