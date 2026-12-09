@@ -98,7 +98,7 @@ Every line-break outside of scopes will be converted into `;`
 
 #### Comments:
 ```
-~ this is just a comment. it never ends until the line breaks
+~this is just a comment. it never ends until the line breaks
 ```
 multi-line:
 ```
@@ -122,35 +122,79 @@ tweaks.theme, hex, Qt :3
 
 #### Statically typed variables
 ```
-float> X; 
-double> Y;
-int8_t> Z;  ~also just int>
-int64_t> V; 
-uint8_t> D;  ~also just uint>
-uint64_t> F;  
-char> S;
+float> X 
+double> Y
+int8_t> Z    ~also just int>
+int64_t> V 
+uint8_t> D    ~also just uint>
+uint64_t> F  
+char> S
 ~> with manual type definition you can also do int32_t and they will also work <~
 ```
 and auto:
 ```
-X = 0.0f; 
-Y = 0.0; 
-Z = +0.;  ~can be - or +
-V = -0; 
-D = 0.;
-F = 0; 
-S = "0";  ~or '0'/`0`
+X = 0.0f
+Y = 0.0 
+Z = +0.  ~can be - or +
+V = -0 
+D = 0.
+F = 0 
+S = «0»  ~or ‘0’/`0`
 ```
+
+#### Conditions
+`if() {} else {}` primitive is implemented with scopes and can be multi-lined:
+```
+(is_true? 
+  do_when_true  
+  do_after_that
+  :
+  do_when_not_true) 
+
+(is_bad? 
+  get_it  hop_off : stop)
+```
+consider that `:` can be placed anywhere inside scopes and still mean `else`
+
+`if () goto label` is implemented without scopes
+```
+is_true? true_label : false_label
+```
+both operators can work without `else {}`. 
+
+`if ()` can also work without any instructions inside, for example:
+```
+print (input is 6?)
+```
+Will print `0` if `input = 2`
+
 #### Arrays and objects
+Use dynamic objects and other types based on them
 ```
-x = { 0: "t", 1: 0, 0.3: "g" } ~dynamic object
-x = ["t", 0, .5f] ~ parses into object
-x = "hey" ~parses unto ["h", "e", "y", "\0"]
+x = { 0: «t», 1: 0, 0.3: «g» }
+x = [«t», 0, .5f] ~parses into object with keys = indexes
+x = «hey» ~parses unto [«h», «e», «y», «\0»]
 ```
-or create them manually with
+Or create arrays manually with
 ```
-int*> d = malloc(sizeof *d * n); ~replace n with your length
-if (d == NULL) exit(1); 
-d[0] = 10; ~do stuff with your array
-free(d); 
+*d = malloc sizeof *d * n ~replace n with your array length
+(d is none? exit 1)
+d[0] = 10 ~do stuff with your array
+free d 
 ```
+
+#### Compiler operations 
+**Repeaters:**
+```
+:> here_is = +0  literally_any_code <:
+* (is_true? 5 : 1)
+```
+repeaters allow to make pseudo cycles and environment dependent code. For example
+```
+:> exit 1 <: * (get_shell is "zsh"?) 
+```
+repeaters cannot contain more than 1 line of code. `:> \n <:` will cause an error when parsing. Instead we recommend doing 
+```
+:> myfunc 5, 11, optional=true <: * 14
+``` 
+repeater without multiplier after it will not be executed, so can be used as another “risky” type of comments: `:> hello :3 <:  x = 0`
