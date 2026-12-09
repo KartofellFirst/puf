@@ -94,7 +94,11 @@ In puf translation process, the main priority is to avoid UB.
 
 ### puf parser syntax:
 
-Every line-break outside of scopes will be converted into `;`
+`;` — is a symbol that defines the end of the command. We can forbid to use it directly, but later we will be referencing to it anyway
+
+Every line-break outside of scopes will be converted into `;` <br>
+Double-space everywhere will be converted into `;`
+
 
 #### Comments:
 ```
