@@ -23,10 +23,10 @@ C code standard: C11;
 Compilation layers:
 
 `
-Yufie (main.yuf) ~> puf (main.yufc) ~> gcc (main.o) ~> binary file (main)
+Yufie (<main.yuf>) ~> puf (<main.yufc>) ~> gcc (main.o) ~> binary file (main)
 `
 
----
+—
 
 *How we define what is a primitive*:
 
@@ -36,7 +36,7 @@ Yufie (main.yuf) ~> puf (main.yufc) ~> gcc (main.o) ~> binary file (main)
 
 - And operators that allow us not to write platform-dependent code
 
----
+—
 
 Primitives:
 
@@ -94,11 +94,19 @@ In puf translation process, the main priority is to avoid UB.
 
 ### puf parser syntax:
 
-`;` — is a symbol that defines the end of the command. We can forbid to use it directly, but later we will be referencing to it anyway
+<details><summary>How Yufie should feel</summary>
+	1	Calm, light and gentle <br> 
+No visual noise. Heavy clusters of symbols, abbreviations, and dense nesting are considered poor style
+	2	Spacious rather than dense 
+The language gives you more breathing room for your symbols.  Double spaces instead of <code>;</code>, vertical branches
+	3	Honest and direct <br>
+Unclear code is not going to compile</details>
 
-Every line-break outside of scopes will be converted into `;` <br>
-Double-space everywhere will be converted into `;`
+`;` — is a symbol that defines the end of the command. We forbid to use it directly, but later we will be referencing to it anyway
 
+Every line-break outside of branches, braces and comments will be converted into `;` <br>
+Double-space everywhere except comments will be converted into `;` <br>
+You can mark code snippets with `│` , `    ` (the python way, 4-spaced tab) or mix them together
 
 #### Comments:
 ```
@@ -124,6 +132,21 @@ and of course
 tweaks.theme, hex, Qt :3
 ```
 
+#### Logic
+Conditions:
+```
+a is b   ~if a equals b
+a > b    ~also works with <=/>=/<
+a and b  ~operator "and" is equaled to ",". "a, b and c" is an equevalent to "a and b and c"
+a or b  
+not a    
+```
+Conditions like `a, b, not c or not d` will return an error. You can’t have more than 2 comparisons in a row without setting their order:
+```
+(a and not b) or c
+```
+conditions return int8_t value and can be used as a part of regular expressions or assigning bool values
+
 #### Statically typed variables
 ```
 float> X 
@@ -133,6 +156,7 @@ int64_t> V
 uint8_t> D    ~also just uint>
 uint64_t> F  
 char> S
+bool> B
 ~> with manual type definition you can also do int32_t and they will also work <~
 ```
 and auto:
@@ -144,61 +168,112 @@ V = -0
 D = 0.
 F = 0 
 S = «0»  ~or ‘0’/`0`
+B = false 
+```
+Structures:
+
+#### Functions
+You can define a function with
+```
+myfunc
+returns x
+│ do_stuff
+│ x = calc_c 
+```
+Add arguments wrapped in braces
+```
+max (val1 val2) returns bigger
+│ if val1 > val2 bigger = val1
+│ else bigger = val2
+```
+And call it with 
+```
+print("%d" (max 5 2))
+```
+Function auto-returns at the end or when you call `interrupt function_name` inside of it:
+```
+max (val1 val2) returns bigger
+│ if val1 > val2 
+│ │ bigger = val1 
+│ │ interrupt max
+│ bigger = val2
+```
+Every argument is optional. If you call `max 5` it will receive `val1=5 val2=“\0”` empty string
+
+#### Branching
+Classic `if (condition) {} else {}`
+```
+if is_true
+ do_when_true 
+ do_after_that
+else 
+│ do_when_not_true
+
+if is_bad 
+│ get_it  
+│ hop_off 
+```
+consider that `else` can be placed anywhere or not placed at all. Everything between `if` and `else` will be turned into branch even when `│` is not set
+
+Conditional goto (`if (condition) goto label`) always takes exactly one line, so they have a separate style of use 
+```
+true_label if a > b else false_label
 ```
 
-#### Conditions
-`if() {} else {}` primitive is implemented with scopes and can be multi-lined:
+#### Arrays and strings
+Fixed type arrays:
 ```
-(is_true? 
-  do_when_true  
-  do_after_that
-  :
-  do_when_not_true) 
-
-(is_bad? 
-  get_it  hop_off : stop)
+x = [0., 4., 8.]
+x = «hey»  ~parses unto [«h», «e», «y», «\0»]
 ```
-consider that `:` can be placed anywhere inside scopes and still mean `else`
-
-`if () goto label` is implemented without scopes
+Extend an array by combining two of them:
 ```
-is_true? true_label : false_label
+x = [0., 4., 8.]
+x = x + [12., 16.]
 ```
-both operators can work without `else {}`. 
-
-`if ()` can also work without any instructions inside, for example:
+Or custom structures arrays
 ```
-print (input is 6?)
+~will be here after structures are implemented
 ```
-Will print `0` if `input = 2`
-
-#### Arrays and objects
-Use dynamic objects and other types based on them
-```
-x = { 0: «t», 1: 0, 0.3: «g» }
-x = [«t», 0, .5f] ~parses into object with keys = indexes
-x = «hey» ~parses unto [«h», «e», «y», «\0»]
-```
-Or create arrays manually with
+Or create manually with
 ```
 *d = malloc sizeof *d * n ~replace n with your array length
-(d is none? exit 1)
-d[0] = 10 ~do stuff with your array
-free d 
+if d is none exit 1
+d[0] = 10  ~do stuff with your array
+free d  ~don't forget to free memory after
+```
+
+#### Labels
+
+code blocks without local variables and returned values can be named
+
+```yuf
+get_there
+│ print "swiiff"
+│ x = x + ["sw"]
+```
+
+calls
+
+```
+get_there  ~simple
+get_there if true  ~conditional
+get_there if false else get_where 
 ```
 
 #### Compiler operations 
 **Repeaters:**
+Repeaters allow to make pseudo cycles, where steps count is a multiplier
 ```
-:> here_is = +0  literally_any_code <:
-* (is_true? 5 : 1)
+:> here_is +0  literally_any_code <:
+* 5 
 ```
-repeaters allow to make pseudo cycles and environment dependent code. For example
+and environment dependent code. For example:
 ```
-:> exit 1 <: * (get_shell is "zsh"?) 
+:> exit 1 <: * get_shell_name is "zsh"
 ```
-repeaters cannot contain more than 1 line of code. `:> \n <:` will cause an error when parsing. Instead we recommend doing 
+repeaters cannot contain more than 1 line of code. `:> \n <:` will cause an error when parsing. Instead we recommend putting functions in there: 
 ```
-:> myfunc 5, 11, optional=true <: * 14
-``` 
-repeater without multiplier after it will not be executed, so can be used as another “risky” type of comments: `:> hello :3 <:  x = 0`
+:> myfunc 5 11 true <: * 14
+```
+repeater without multiplier will not be executed, so can be used as another “risky” type of comments: `:> hello :3 <:  x = 0`
